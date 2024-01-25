@@ -1,9 +1,9 @@
 from flask import Flask
-from chat.main import send_chat
+from chat.main import chatbot
 
 app = Flask(__name__) 
 
-app.register_blueprint(send_chat, url_prefix='/api/chat')
+app.register_blueprint(chatbot, url_prefix='/api/chat')
 
 @app.route('/')
 def home():
