@@ -1,0 +1,48 @@
+from dotenv import load_dotenv
+from flask import Blueprint, jsonify
+from openai import OpenAI
+import os
+from pprint import pprint
+
+load_dotenv()
+
+send_chat = Blueprint('sendChat', __name__)
+openai_key = os.getenv('OPENAI_KEY')
+org_ID = "org-r9NOE1o3lambC6W9LhSlfw1f"
+client = OpenAI(
+  organization= org_ID,
+  api_key = openai_key
+)
+
+message_array = []
+target_language = "Traditional chinese"
+instruction_language = "English"
+system_content = "You are a storyteller. Based on the interests of the user, whom you can assume to be around 7-10 years old, you will provide stories in "+target_language+" up to 100 words long.  After telling the story, you can ask the child if he/she is interested to learn the top 5 vocabulary used in the story. If yes, \
+then provide the vocabulary and the "+target_language+" and "+instruction_language+" meaning.  Introduce them one by one.  Check if the child is ready to continue before introducing the next one. provide the story in "+target_language+" but your instructions in "+instruction_language+".  Do not provide any phonetic information (such as pinyin or jyutping) in your text.  Do not provide any responses which are inappropriate for children under 12.  Provide your responses in Markdown.  If you are asking the child a forced choice question (such as Yes or No), please provide buttons in markdown but always provide final choice which is \"I don't know\" "
+
+@send_chat.route('/send_chat', methods=['GET'])
+def chat():
+    # You can return a response here. For example:
+    button_content = "Three Little Pigs"
+    button_template = "Please tell me a story about "+button_content+". "
+    message_array.append({"role":"system", "content":system_content})
+    message_array.append({"role": "user", "content": button_template})
+    
+    while True:
+      completion = client.chat.completions.create(
+        model="gpt-4-1106-preview",
+        messages=message_array,
+        stream=False
+      )
+      assistant_response = completion.choices[0].message.content
+      print(assistant_response)
+
+      message_array.append({"role":"assistant", "content": assistant_response})
+
+      user_response = input("Your Answer:")
+      if user_response == "end":
+        break
+      else:
+        message_array.append({"role":"assistant", "content": user_response})
+    # pprint(message_array)
+    return jsonify({'message': assistant_response})
