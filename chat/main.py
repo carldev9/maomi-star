@@ -1,8 +1,10 @@
+from bson.json_util import dumps, loads
 from dotenv import load_dotenv
 from flask import Blueprint, jsonify
 from openai import OpenAI
 from db.db import db
 import os
+import json
 from pprint import pprint
 
 
@@ -26,7 +28,13 @@ then provide the vocabulary and the "+target_language+" and "+instruction_langua
 @chatbot.route('/send_classic_fables', methods=['GET'])
 def classic_fables():
     # You can return a response here. For example:
-    learningmodules = db.GPT_learningmodules.find()
+    collection = db.GPT_learningmodules.find_one({'label': 'Classic Fables'})
+    data = json.loads(dumps(collection))
+    if data:
+        return jsonify(data['units'][0])
+    else:
+        return jsonify({'message': 'No data found'})
+    # print(learningmodules)
     # button_content = "Three Little Pigs"
     # button_template = "Please tell me a story about "+button_content+". "
     # message_array.append({"role":"system", "content":system_content})
@@ -49,4 +57,3 @@ def classic_fables():
     #   else:
     #     message_array.append({"role":"assistant", "content": user_response})
     # pprint(message_array)
-    return jsonify({'message': learningmodules})
